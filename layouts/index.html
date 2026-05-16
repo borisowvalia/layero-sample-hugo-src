@@ -1,0 +1,11 @@
+{{ define "main" }}
+<section data-page="home">
+  <h1>{{ .Site.Title }}</h1>
+  <p>SSG smoke fixture для платформы Layero. Билдится через <code>hugo --gc --minify</code> на стороне платформы.</p>
+  <ul>
+    <li><a href="/about/">About</a> — single page</li>
+    <li><a href="/posts/">Posts</a> — list page</li>
+    <li><a href="/posts/hello-world/">Posts · Hello, world</a> — single page вложенный</li>
+  </ul>
+</section>
+{{ end }}

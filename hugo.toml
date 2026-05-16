@@ -1,0 +1,9 @@
+baseURL = "/"
+languageCode = "ru"
+title = "layero-sample-hugo-src"
+
+# Minimal theme-less site — все layouts vendored в репо.
+# Если/когда Layero подтянет themes-as-submodules, можно перейти на
+# полноценную тему.
+[markup.goldmark.renderer]
+  unsafe = true
