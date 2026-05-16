@@ -8,25 +8,27 @@ BASE="${BASE%/}"
 
 pass=0; fail=0
 check() {
-    local label="$1" url="$2" marker="$3" body
+    local label="$1" url="$2" page_marker="$3" body
     body="$(curl -fsS -L --max-time 10 "$url" 2>/dev/null || true)"
     if [[ -z "$body" ]]; then
         printf "  ✗ %-40s — empty response\n" "$label"; fail=$((fail+1)); return
     fi
-    if grep -qF "$marker" <<<"$body"; then
+    # Hugo --minify strips attribute quotes (data-page="home" → data-page=home),
+    # so accept both shapes via regex.
+    if grep -qE "data-page=\"?${page_marker}\"?" <<<"$body"; then
         printf "  ✓ %-40s\n" "$label"; pass=$((pass+1))
     else
-        printf "  ✗ %-40s — '%s' missing\n" "$label" "$marker"; fail=$((fail+1))
+        printf "  ✗ %-40s — page='%s' not found\n" "$label" "$page_marker"; fail=$((fail+1))
     fi
 }
 
 echo "Smoke against $BASE"
-check "home /"                       "$BASE/"                          'data-page="home"'
-check "single /about/"               "$BASE/about/"                    'data-page="single"'
-check "single /about (no slash)"     "$BASE/about"                     'data-page="single"'
-check "list /posts/"                 "$BASE/posts/"                    'data-page="list"'
-check "nested single /posts/hello-world/" "$BASE/posts/hello-world/"   'data-page="single"'
-check "spa fallback /totally-missing" "$BASE/totally-missing"          'data-page="home"'
+check "home /"                            "$BASE/"                       'home'
+check "single /about/"                    "$BASE/about/"                 'single'
+check "single /about (no slash)"          "$BASE/about"                  'single'
+check "list /posts/"                      "$BASE/posts/"                 'list'
+check "nested single /posts/hello-world/" "$BASE/posts/hello-world/"     'single'
+check "spa fallback /totally-missing"     "$BASE/totally-missing"        'home'
 
 echo; echo "passed: $pass, failed: $fail"
 [[ $fail -eq 0 ]] && exit 0 || exit 1
